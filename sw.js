@@ -1,6 +1,5 @@
-const CACHE_NAME = 'exactas-pack1-v4';
+const CACHE_NAME = 'exactas-pack1-v5'; // Subimos versión para limpiar la caché anterior
 
-// Lista completa de archivos estáticos para uso 100% offline desde el inicio
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -10,29 +9,26 @@ const ASSETS_TO_CACHE = [
   './fisica/index.html',
   './fisica/preguntas.json',
   './quimica/index.html',
-  './quimica/preguntas.json'
+  './quimica/preguntas.json',
+  'https://jsdelivr.net',
+  'https://jsdelivr.net',
+  'https://jsdelivr.net'
 ];
 
-// Evento de Instalación: Guarda todos los simuladores y sus bancos de preguntas
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('Service Worker: Guardando simuladores y preguntas en caché...');
-        return cache.addAll(ASSETS_TO_CACHE);
-      })
+      .then((cache) => cache.addAll(ASSETS_TO_CACHE))
       .then(() => self.skipWaiting())
   );
 });
 
-// Evento de Activación: Elimina versiones anteriores de la caché
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cache) => {
           if (cache !== CACHE_NAME) {
-            console.log('Service Worker: Eliminando caché antigua:', cache);
             return caches.delete(cache);
           }
         })
@@ -41,17 +37,18 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Evento Fetch: Responde desde caché y guarda dinámicamente los iconos o recursos extra
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) {
-    return;
-  }
+  if (event.request.method !== 'GET') return;
+
+  // Permitir caché para archivos propios Y para el CDN de KaTeX
+  const esMismoOrigen = event.request.url.startsWith(self.location.origin);
+  const esKatex = event.request.url.startsWith('https://cdn.jsdelivr.net');
+
+  if (!esMismoOrigen && !esKatex) return;
 
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
+      if (cachedResponse) return cachedResponse;
 
       return fetch(event.request).then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
@@ -65,3 +62,4 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
