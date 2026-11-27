@@ -1,4 +1,4 @@
-const CACHE_NAME = 'exactas-pack1-v5'; // Subimos versión para limpiar la caché anterior
+const CACHE_NAME = 'exactas-pack1-v6'; // Subimos versión para limpiar la caché anterior
 
 const ASSETS_TO_CACHE = [
   './',
@@ -10,9 +10,9 @@ const ASSETS_TO_CACHE = [
   './fisica/preguntas.json',
   './quimica/index.html',
   './quimica/preguntas.json',
-  'https://jsdelivr.net',
-  'https://jsdelivr.net',
-  'https://jsdelivr.net'
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -62,4 +62,5 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
 
